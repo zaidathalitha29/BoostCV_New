@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Database\Seeder;
@@ -42,7 +41,7 @@ class PortfolioSeeder extends Seeder
         ];
 
         foreach ($portfolios as $portfolio) {
-            DB::table('portfolios')->updateOrInsert(
+            DB::table('portofolios')->updateOrInsert(
                 [
                     'creator_id' => $portfolio['creator_id'],
                     'title' => $portfolio['title'],

@@ -46,8 +46,8 @@ class PortofolioController extends Controller
 
         $validated = $request->validate([
             'title' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+            'description' => 'required|string',
+            'image' => 'required|image|mimes:jpg,jpeg,png|max:2048',
             'file_path' => 'nullable|file|max:10240',
             'project_url' => 'nullable|url|max:255',
         ]);
@@ -64,7 +64,7 @@ class PortofolioController extends Controller
 
         $creator->portofolios()->create($validated);
 
-        return redirect()->route('portofolio.index')
+        return redirect()->route('creator.portofolio.index')
             ->with('success', 'Portofolio berhasil ditambahkan!');
     }
 
@@ -95,7 +95,7 @@ class PortofolioController extends Controller
 
         $validated = $request->validate([
             'title' => 'required|string|max:255',
-            'description' => 'nullable|string',
+            'description' => 'required|string',
             'image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
             'file_path' => 'nullable|file|max:10240',
             'project_url' => 'nullable|url|max:255',
@@ -121,7 +121,7 @@ class PortofolioController extends Controller
 
         $portofolio->update($validated);
 
-        return redirect()->route('portofolio.index')
+        return redirect()->route('creator.portofolio.index')
             ->with('success', 'Portofolio berhasil diperbarui!');
     }
 
@@ -146,7 +146,21 @@ class PortofolioController extends Controller
 
         $portofolio->delete();
 
-        return redirect()->route('portofolio.index')
+        return redirect()->route('creator.portofolio.index')
             ->with('success', 'Portofolio berhasil dihapus!');
+    }
+    
+    public function show($id)
+    {
+        $creator = Auth::user()->creatorProfile;
+
+        if (!$creator) {
+            return redirect()->route('creator.create')
+                ->with('error', 'Silakan buat profil Creator terlebih dahulu.');
+        }
+
+        $portofolio = $creator->portofolios()->findOrFail($id);
+
+        return view('creator.portofolio.show', compact('portofolio'));
     }
 }

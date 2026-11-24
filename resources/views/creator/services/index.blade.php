@@ -91,14 +91,15 @@
             transition: 0.2s;
         }
 
-        .menu a:hover,
-        .menu a.active {
-            background: var(--navy);
+        .menu a:hover {
+            background: rgba(255,255,255,0.08);
             color: white;
         }
 
         .menu a.active {
-            border-left: 3px solid var(--gold);
+            background: linear-gradient(110deg, #D99A37, #C98A2C);
+            color: white;
+            box-shadow: 0 5px 15px rgba(201,138,44,.2);
         }
 
         .menu-icon {

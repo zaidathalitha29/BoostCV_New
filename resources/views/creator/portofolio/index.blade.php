@@ -91,16 +91,16 @@
             transition: 0.2s;
         }
 
-        .menu a:hover,
-        .menu a.active {
-            background: var(--navy);
+       .menu a:hover {
+            background: rgba(255,255,255,.08);
             color: white;
         }
 
         .menu a.active {
-            border-left: 3px solid var(--gold);
+            background: linear-gradient(110deg, #D99A37, #C98A2C);
+            color: white;
+            box-shadow: 0 5px 15px rgba(201,138,44,.2);
         }
-
         .menu-icon {
             width: 20px;
             text-align: center;
@@ -216,13 +216,15 @@
 
         .btn-primary {
             display: inline-block;
-            background: var(--navy);
+            background: linear-gradient(110deg, #D99A37, #C98A2C);
             color: white;
             padding: 12px 18px;
             border-radius: 7px;
             font-size: 12px;
             font-weight: 600;
             white-space: nowrap;
+            box-shadow: 0 5px 15px rgba(201,138,44,.2);
+            transition: 0.2s;
         }
 
         .btn-primary:hover {
@@ -571,11 +573,11 @@
             </div>
         @endif
 
-        @if(isset($portfolios) && $portfolios->count() > 0)
+       @if(isset($portofolios) && $portofolios->count() > 0)
 
             <div class="portfolio-grid">
 
-                @foreach($portfolios as $portfolio)
+                @foreach($portofolios as $portfolio)
 
                     <article class="portfolio-card">
 
@@ -637,9 +639,9 @@
 
             </div>
 
-            @if(method_exists($portfolios, 'links'))
+           @if(method_exists($portofolios, 'links'))
                 <div style="margin-top: 25px;">
-                    {{ $portfolios->links() }}
+                    {{ $portofolios->links() }}
                 </div>
             @endif
 
