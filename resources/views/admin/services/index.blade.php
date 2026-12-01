@@ -3,16 +3,53 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kelola Pengguna - BoostCV</title>
+    <title>Kelola Layanan - BoostCV</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 
     <style>
         body {
             font-family: 'Inter', sans-serif;
-            background: #FBFAF7;
+            background: #F7F8FC;
             color: #1C2434;
+        }
+
+        .sidebar {
+            min-height: 100vh;
+            background: #223A66;
+            color: white;
+            padding: 28px 18px;
+        }
+
+        .brand {
+            font-family: 'Fraunces', serif;
+            font-size: 27px;
+            font-weight: 700;
+            margin-bottom: 35px;
+        }
+
+        .sidebar a {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            color: #E4EAF4;
+            text-decoration: none;
+            padding: 12px 14px;
+            border-radius: 9px;
+            margin-bottom: 7px;
+            font-size: 13px;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: rgba(255,255,255,.15);
+            color: white;
+        }
+
+        .main-content {
+            padding: 35px;
         }
 
         .page-title {
@@ -21,27 +58,18 @@
             font-weight: 600;
         }
 
-        .content-card {
+        .section-card {
             background: white;
             border: 1px solid #ECE9E2;
             border-radius: 15px;
             padding: 24px;
         }
 
-        .btn-navy {
-            background: #223A66;
-            color: white;
-        }
-
-        .btn-navy:hover {
-            background: #182B4D;
-            color: white;
-        }
-
         .table th {
-            color: #6B7280;
-            font-size: 12px;
+            color: #788196;
+            font-size: 11px;
             text-transform: uppercase;
+            font-weight: 600;
             white-space: nowrap;
         }
 
@@ -50,210 +78,370 @@
             font-size: 13px;
         }
 
-        .role {
+        .status-badge {
             display: inline-block;
             padding: 6px 10px;
             border-radius: 20px;
             font-size: 11px;
             font-weight: 600;
+            white-space: nowrap;
         }
 
-        .role-admin {
-            background: #E9E1FA;
-            color: #6741A5;
+        .status-pending {
+            background: #FFF3CD;
+            color: #856404;
         }
 
-        .role-creator {
-            background: #DCEBFF;
-            color: #24548C;
+        .status-approved {
+            background: #D1E7DD;
+            color: #146C43;
         }
 
-        .role-customer {
-            background: #DDF5E6;
-            color: #217443;
+        .status-rejected {
+            background: #F8D7DA;
+            color: #842029;
         }
 
-        .role-other {
-            background: #E9EDF3;
-            color: #4B5468;
+        .status-inactive {
+            background: #E9ECEF;
+            color: #495057;
+        }
+
+        .btn-gold {
+            background: #C98A2C;
+            color: white;
+            border: none;
+        }
+
+        .btn-gold:hover {
+            background: #AD7220;
+            color: white;
+        }
+
+        .empty-state {
+            padding: 55px 20px;
+        }
+
+        .empty-state i {
+            font-size: 42px;
+            color: #9AA3B5;
+        }
+
+        @media (max-width: 767px) {
+            .sidebar {
+                min-height: auto;
+            }
+
+            .main-content {
+                padding: 22px 15px;
+            }
         }
     </style>
 </head>
+
 <body>
 
-<div class="container py-4">
+<div class="container-fluid">
+    <div class="row">
 
-    <div class="mb-4">
-        <a href="{{ route('admin') }}" class="text-decoration-none text-muted">
-            &larr; Kembali ke Dashboard
-        </a>
+        <aside class="col-md-3 col-lg-2 sidebar">
 
-        <h1 class="page-title mt-3 mb-1">Kelola Pengguna</h1>
+            <div class="brand">
+                BoostCV.
+            </div>
 
-        <p class="text-muted mb-0">
-            Lihat informasi akun pengguna yang terdaftar di BoostCV.
-        </p>
-    </div>
+            <small class="text-white-50 d-block mb-3">
+                MENU ADMIN
+            </small>
 
-    @if(session('success'))
-        <div class="alert alert-success">
-            {{ session('success') }}
-        </div>
-    @endif
+            <a href="{{ route('admin') }}">
+                <i class="bi bi-grid"></i>
+                Dashboard
+            </a>
 
-    @if(session('error'))
-        <div class="alert alert-danger">
-            {{ session('error') }}
-        </div>
-    @endif
+            <a href="{{ route('admin.orders.index') }}">
+                <i class="bi bi-receipt"></i>
+                Kelola Pesanan
+            </a>
 
-    <div class="content-card mb-4">
+            <a href="{{ route('admin.payments.index') }}">
+                <i class="bi bi-credit-card"></i>
+                Kelola Pembayaran
+            </a>
 
-        <form action="{{ url()->current() }}" method="GET">
+            <hr class="border-light opacity-25">
 
-            <div class="row g-3 align-items-end">
+            <small class="text-white-50 d-block mb-3">
+                MANAJEMEN
+            </small>
 
-                <div class="col-md-5">
-                    <label class="form-label fw-semibold">Cari Pengguna</label>
+            <a href="{{ route('admin.users.index') }}">
+                <i class="bi bi-people"></i>
+                Kelola Pengguna
+            </a>
 
-                    <input
-                        type="text"
-                        name="search"
-                        class="form-control"
-                        value="{{ request('search') }}"
-                        placeholder="Cari nama atau email..."
-                    >
-                </div>
+            <a href="{{ route('admin.services.index') }}" class="active">
+                <i class="bi bi-briefcase"></i>
+                Kelola Layanan
+            </a>
 
-                <div class="col-md-3">
-                    <label class="form-label fw-semibold">Filter Role</label>
+            <a href="{{ route('admin.categories.index') }}">
+                <i class="bi bi-tags"></i>
+                Kelola Kategori
+            </a>
 
-                    <select name="role" class="form-select">
-                        <option value="">Semua Role</option>
-                        <option value="admin" {{ request('role') == 'admin' ? 'selected' : '' }}>
-                            Admin
-                        </option>
-                        <option value="creator" {{ request('role') == 'creator' ? 'selected' : '' }}>
-                            Creator
-                        </option>
-                        <option value="customer" {{ request('role') == 'customer' ? 'selected' : '' }}>
-                            Customer
-                        </option>
-                    </select>
-                </div>
+            <a href="{{ route('admin.cancellations.index') }}">
+                <i class="bi bi-x-circle"></i>
+                Pembatalan
+            </a>
 
-                <div class="col-md-auto">
-                    <button type="submit" class="btn btn-navy">
-                        Cari
-                    </button>
+            <hr class="border-light opacity-25">
 
-                    <a href="{{ url()->current() }}" class="btn btn-outline-secondary">
-                        Reset
-                    </a>
-                </div>
+            <form action="{{ route('logout') }}" method="POST">
+                @csrf
+
+                <button type="submit" class="btn btn-outline-light btn-sm w-100">
+                    Keluar
+                </button>
+            </form>
+
+        </aside>
+
+        <main class="col-md-9 col-lg-10 main-content">
+
+            <div class="mb-4">
+
+                <p class="text-muted mb-1">
+                    Panel Administrator
+                </p>
+
+                <h1 class="page-title">
+                    Kelola Layanan
+                </h1>
+
+                <p class="text-muted">
+                    Kelola layanan yang diajukan oleh Creator.
+                </p>
 
             </div>
 
-        </form>
+            @if(session('success'))
+                <div class="alert alert-success">
+                    {{ session('success') }}
+                </div>
+            @endif
+
+            @if(session('error'))
+                <div class="alert alert-danger">
+                    {{ session('error') }}
+                </div>
+            @endif
+
+            <div class="section-card">
+
+                <form action="{{ route('admin.services.index') }}"
+                      method="GET"
+                      class="row g-2 mb-4">
+
+                    <div class="col-md-5">
+
+                        <input type="text"
+                               name="search"
+                               class="form-control"
+                               placeholder="Cari nama layanan..."
+                               value="{{ request('search') }}">
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        <select name="status" class="form-select">
+
+                            <option value="">
+                                Semua Status
+                            </option>
+
+                            <option value="pending"
+                                {{ request('status') == 'pending' ? 'selected' : '' }}>
+                                Menunggu Persetujuan
+                            </option>
+
+                            <option value="approved"
+                                {{ request('status') == 'approved' ? 'selected' : '' }}>
+                                Disetujui
+                            </option>
+
+                            <option value="rejected"
+                                {{ request('status') == 'rejected' ? 'selected' : '' }}>
+                                Ditolak
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="col-md-3 d-flex gap-2">
+
+                        <button type="submit"
+                                class="btn btn-gold flex-fill">
+                            <i class="bi bi-filter"></i>
+                            Filter
+                        </button>
+
+                        <a href="{{ route('admin.services.index') }}"
+                           class="btn btn-outline-secondary">
+                            Reset
+                        </a>
+
+                    </div>
+
+                </form>
+
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle">
+
+                        <thead>
+
+                            <tr>
+                                <th>Nama Layanan</th>
+                                <th>Creator</th>
+                                <th>Kategori</th>
+                                <th>Harga</th>
+                                <th>Status</th>
+                                <th>Reviewer</th>
+                                <th>Tanggal</th>
+                                <th>Aksi</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            @forelse($services as $service)
+
+                                <tr>
+
+                                    <td class="fw-semibold">
+                                        {{ $service->title }}
+                                    </td>
+
+                                    <td>
+                                        {{ optional($service->creator)->display_name ?? '-' }}
+                                    </td>
+
+                                    <td>
+                                        {{ optional($service->category)->name ?? '-' }}
+                                    </td>
+
+                                    <td>
+                                        Rp{{ number_format(
+                                            (float) $service->price,
+                                            0,
+                                            ',',
+                                            '.'
+                                        ) }}
+                                    </td>
+
+                                    <td>
+
+                                        @if($service->status == 'pending')
+
+                                            <span class="status-badge status-pending">
+                                                Menunggu Persetujuan
+                                            </span>
+
+                                        @elseif($service->status == 'approved')
+
+                                            <span class="status-badge status-approved">
+                                                Disetujui
+                                            </span>
+
+                                        @elseif($service->status == 'rejected')
+
+                                            <span class="status-badge status-rejected">
+                                                Ditolak
+                                            </span>
+
+                                        @else
+
+                                            <span class="status-badge status-inactive">
+                                                {{ ucfirst($service->status) }}
+                                            </span>
+
+                                        @endif
+
+                                    </td>
+
+                                    <td>
+                                        {{ optional($service->reviewer)->name ?? '-' }}
+                                    </td>
+
+                                    <td>
+                                        {{ $service->created_at
+                                            ? $service->created_at->format('d/m/Y')
+                                            : '-' }}
+                                    </td>
+
+                                    <td>
+
+                                        <a href="{{ route('admin.services.show', $service->id) }}"
+                                           class="btn btn-sm btn-outline-primary">
+
+                                            <i class="bi bi-eye"></i>
+                                            Detail
+
+                                        </a>
+
+                                    </td>
+
+                                </tr>
+
+                            @empty
+
+                                <tr>
+
+                                    <td colspan="8">
+
+                                        <div class="empty-state text-center text-muted">
+
+                                            <i class="bi bi-briefcase d-block mb-3"></i>
+
+                                            <div class="fw-semibold mb-1">
+                                                Belum ada data layanan
+                                            </div>
+
+                                            <div class="small">
+                                                Layanan yang diajukan Creator akan muncul di halaman ini.
+                                            </div>
+
+                                        </div>
+
+                                    </td>
+
+                                </tr>
+
+                            @endforelse
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                @if($services->hasPages())
+
+                    <div class="mt-3">
+                        {{ $services->appends(request()->query())->links() }}
+                    </div>
+
+                @endif
+
+            </div>
+
+        </main>
 
     </div>
-
-    <div class="content-card">
-
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h5 class="fw-bold mb-0">Daftar Pengguna</h5>
-
-            <span class="text-muted small">
-                Total: {{ $users->total() }} pengguna
-            </span>
-        </div>
-
-        <div class="table-responsive">
-
-            <table class="table table-hover align-middle">
-
-                <thead>
-                    <tr>
-                        <th>No.</th>
-                        <th>Nama</th>
-                        <th>Email</th>
-                        <th>Role</th>
-                        <th>Tanggal Bergabung</th>
-                        <th>Aksi</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-
-                    @forelse($users as $user)
-
-                        <tr>
-
-                            <td>
-                                {{ $loop->iteration + ($users->currentPage() - 1) * $users->perPage() }}
-                            </td>
-
-                            <td class="fw-semibold">
-                                {{ $user->name }}
-                            </td>
-
-                            <td>
-                                {{ $user->email }}
-                            </td>
-
-                            <td>
-                                @if($user->role == 'admin')
-                                    <span class="role role-admin">Admin</span>
-                                @elseif($user->role == 'creator')
-                                    <span class="role role-creator">Creator</span>
-                                @elseif($user->role == 'customer')
-                                    <span class="role role-customer">Customer</span>
-                                @else
-                                    <span class="role role-other">
-                                        {{ ucfirst($user->role ?? 'Tidak diketahui') }}
-                                    </span>
-                                @endif
-                            </td>
-
-                            <td>
-                                {{ $user->created_at ? $user->created_at->format('d/m/Y') : '-' }}
-                            </td>
-
-                            <td>
-                                @if(\Illuminate\Support\Facades\Route::has('admin.users.show'))
-                                    <a href="{{ route('admin.users.show', $user->id) }}"
-                                       class="btn btn-sm btn-navy">
-                                        Detail
-                                    </a>
-                                @else
-                                    <span class="text-muted small">Belum tersedia</span>
-                                @endif
-                            </td>
-
-                        </tr>
-
-                    @empty
-
-                        <tr>
-                            <td colspan="6" class="text-center py-5 text-muted">
-                                Belum ada data pengguna.
-                            </td>
-                        </tr>
-
-                    @endforelse
-
-                </tbody>
-
-            </table>
-
-        </div>
-
-        <div class="mt-3">
-            {{ $users->appends(request()->query())->links() }}
-        </div>
-
-    </div>
-
 </div>
 
 </body>

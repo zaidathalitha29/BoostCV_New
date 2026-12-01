@@ -42,7 +42,7 @@ class ServiceController extends Controller
     {
         $service = Service::findOrFail($id);
 
-        if ($service->status != 'pending') {
+        if ($service->status !== 'pending') {
             return back()->with('error', 'Layanan ini tidak sedang menunggu persetujuan.');
         }
 
@@ -64,7 +64,7 @@ class ServiceController extends Controller
 
         $service = Service::findOrFail($id);
 
-        if ($service->status != 'pending') {
+        if ($service->status !== 'pending') {
             return back()->with('error', 'Layanan ini tidak sedang menunggu persetujuan.');
         }
 

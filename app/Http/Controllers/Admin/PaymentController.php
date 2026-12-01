@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Payment;
+use App\Notifications\PaymentVerifiedNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -49,14 +50,22 @@ class PaymentController extends Controller
      */
     public function verify($id)
     {
-        $payment = Payment::with('order')->findOrFail($id);
+        $payment = Payment::with([
+            'order.creator.user'
+        ])->findOrFail($id);
 
         if ($payment->status != 'pending_verification') {
-            return back()->with('error', 'Pembayaran ini tidak menunggu verifikasi.');
+            return back()->with(
+                'error',
+                'Pembayaran ini tidak menunggu verifikasi.'
+            );
         }
 
         if (!$payment->order || $payment->order->status != 'pending_payment') {
-            return back()->with('error', 'Status pesanan tidak sesuai untuk verifikasi pembayaran.');
+            return back()->with(
+                'error',
+                'Status pesanan tidak sesuai untuk verifikasi pembayaran.'
+            );
         }
 
         DB::transaction(function () use ($payment) {
@@ -71,9 +80,21 @@ class PaymentController extends Controller
                 'status' => 'in_progress',
                 'started_at' => now(),
             ]);
+
+            if (
+                $payment->order->creator &&
+                $payment->order->creator->user
+            ) {
+                $payment->order->creator->user->notify(
+                    new PaymentVerifiedNotification($payment->order)
+                );
+            }
         });
 
-        return back()->with('success', 'Pembayaran berhasil diverifikasi.');
+        return back()->with(
+            'success',
+            'Pembayaran berhasil diverifikasi.'
+        );
     }
 
     /**
@@ -88,11 +109,17 @@ class PaymentController extends Controller
         $payment = Payment::with('order')->findOrFail($id);
 
         if ($payment->status != 'pending_verification') {
-            return back()->with('error', 'Pembayaran ini tidak menunggu verifikasi.');
+            return back()->with(
+                'error',
+                'Pembayaran ini tidak menunggu verifikasi.'
+            );
         }
 
         if (!$payment->order || $payment->order->status != 'pending_payment') {
-            return back()->with('error', 'Status pesanan tidak sesuai untuk penolakan pembayaran.');
+            return back()->with(
+                'error',
+                'Status pesanan tidak sesuai untuk penolakan pembayaran.'
+            );
         }
 
         DB::transaction(function () use ($payment, $request) {
@@ -104,13 +131,13 @@ class PaymentController extends Controller
             ]);
 
             $payment->order->update([
-                'status' => 'pending_payment',
+                'status' => 'payment_rejected',
             ]);
         });
 
         return back()->with(
             'success',
-            'Bukti pembayaran ditolak. Customer dapat mengirim ulang bukti pembayaran.'
+            'Bukti pembayaran ditolak. Customer harus membuat order baru untuk melakukan pembayaran kembali.'
         );
     }
 }

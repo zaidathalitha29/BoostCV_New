@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 
 class UserController extends Controller
@@ -13,8 +12,10 @@ class UserController extends Controller
     public function index(Request $request)
     {
         $users = User::when($request->search, function ($query, $search) {
-            $query->where('name', 'like', "%{$search}%")
-                  ->orWhere('email', 'like', "%{$search}%");
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                ->orWhere('email', 'like', "%{$search}%");
+            });
         })
         ->when($request->role, function ($query, $role) {
             $query->where('role', $role);
@@ -74,7 +75,7 @@ class UserController extends Controller
             return back()->with('error', 'Akun Admin tidak dapat dihapus melalui fitur ini.');
         }
 
-        if ($user->orders()->exists()) {
+        if ($user->role === 'customer' && $user->orders()->exists()) {
             return back()->with('error', 'Pengguna memiliki riwayat pesanan dan tidak dapat dihapus.');
         }
 

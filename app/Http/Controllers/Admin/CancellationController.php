@@ -91,6 +91,60 @@ class CancellationController extends Controller
             ->with('success', 'Permintaan pembatalan berhasil disetujui.');
     }
 
+    public function refund(Request $request, $id)
+    {
+        $request->validate([
+            'refund_amount' => 'required|numeric|min:0',
+            'refund_proof' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:2048',
+            'refund_note' => 'nullable|string|max:1000',
+        ]);
+
+        $cancellation = CancellationRequest::with('order.payment')
+            ->findOrFail($id);
+
+        if ($cancellation->status != 'approved') {
+            return back()->with(
+                'error',
+                'Permintaan pembatalan belum disetujui.'
+            );
+        }
+
+        $payment = $cancellation->order->payment;
+
+        if (!$payment || $payment->status != 'refund_pending') {
+            return back()->with(
+                'error',
+                'Pembayaran tidak sedang menunggu proses refund.'
+            );
+        }
+
+        $refundProof = null;
+
+        if ($request->hasFile('refund_proof')) {
+            $refundProof = $request->file('refund_proof')
+                ->store('refunds', 'public');
+        }
+
+        DB::transaction(function () use (
+            $payment,
+            $request,
+            $refundProof
+        ) {
+            $payment->update([
+                'status' => 'refunded',
+                'refund_amount' => $request->refund_amount,
+                'refund_proof' => $refundProof,
+                'refunded_at' => now(),
+                'refund_note' => $request->refund_note,
+            ]);
+        });
+
+        return back()->with(
+            'success',
+            'Refund berhasil dicatat.'
+        );
+    }
+
     public function reject(Request $request, $id)
     {
         $request->validate([
