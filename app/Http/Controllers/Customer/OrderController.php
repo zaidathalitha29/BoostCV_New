@@ -13,18 +13,68 @@ class OrderController extends Controller
     /**
      * Menampilkan daftar pesanan Customer.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $orders = Order::with([
+        $customerId = Auth::id();
+
+        $allowedStatuses = [
+            'pending_payment',
+            'payment_rejected',
+            'in_progress',
+            'revision',
+            'completed',
+            'cancelled',
+        ];
+
+        $activeStatus = $request->query('status', 'all');
+
+        if (!in_array($activeStatus, array_merge(['all'], $allowedStatuses))) {
+            $activeStatus = 'all';
+        }
+
+        // Query utama pesanan Customer.
+        $query = Order::with([
             'service',
             'creator.user',
             'payment'
-        ])
-            ->where('customer_id', Auth::id())
-            ->latest()
-            ->paginate(10);
+        ])->where('customer_id', $customerId);
 
-        return view('customer.orders.index', compact('orders'));
+        // Filter berdasarkan status.
+        if ($activeStatus !== 'all') {
+            $query->where('status', $activeStatus);
+        }
+
+        $orders = $query
+            ->latest()
+            ->paginate(10)
+            ->appends($request->query());
+
+        // Ringkasan jumlah seluruh pesanan Customer.
+        $orderCounts = [
+            'all' => Order::where('customer_id', $customerId)->count(),
+
+            'pending_payment' => Order::where('customer_id', $customerId)
+                ->where('status', 'pending_payment')
+                ->count(),
+
+            'in_progress' => Order::where('customer_id', $customerId)
+                ->where('status', 'in_progress')
+                ->count(),
+
+            'revision' => Order::where('customer_id', $customerId)
+                ->where('status', 'revision')
+                ->count(),
+
+            'completed' => Order::where('customer_id', $customerId)
+                ->where('status', 'completed')
+                ->count(),
+        ];
+
+        return view('customer.orders.index', compact(
+            'orders',
+            'orderCounts',
+            'activeStatus'
+        ));
     }
 
     /**
